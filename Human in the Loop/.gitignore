@@ -1,0 +1,4 @@
+.venv/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
