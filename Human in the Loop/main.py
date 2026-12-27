@@ -1,6 +1,7 @@
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
 
 
 # STATE: the data every node can read and update
@@ -18,6 +19,8 @@ def prepare(state: State):
 
 def human_review(state: State):
     print("--> human_review sees:", state)
+    answer = interrupt(f"Approve '{state['draft']}'? (yes/no)")  # pauses here
+    print("    human said:", answer)
 
 
 def finish(state: State):
@@ -37,6 +40,6 @@ builder.add_edge("finish", END)
 graph = builder.compile()
 
 
-# RUN: give the starting state and get the final state back
-final_state = graph.invoke({"request": "Publish the weekly report"})
-print("\nFinal state:", final_state)
+# RUN: give the starting state and see what comes back
+output = graph.invoke({"request": "Publish the weekly report"})
+print("\nReturned:", output)

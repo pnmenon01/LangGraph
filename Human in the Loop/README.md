@@ -12,8 +12,8 @@ uv run python main.py
 
 | Stage | We add | You learn |
 | --- | --- | --- |
-| **1 (current)** | Nodes and edges | How state flows through a graph |
-| 2 | `interrupt()` | How a graph pauses for a human |
+| 1 | Nodes and edges | How state flows through a graph |
+| **2 (current)** | `interrupt()` | How a graph pauses for a human |
 | 3 | `Command(resume=...)` | How an answer is sent back, and why that fails without memory |
 | 4 | `InMemorySaver` and `thread_id` | How resuming works |
 | 5 | `SqliteSaver` | How a pause survives a program restart |
@@ -30,8 +30,20 @@ uv run python main.py
 START -> prepare -> human_review -> finish -> END
 ```
 
-`human_review` does nothing yet. No human is involved until stage 2.
+**Try it:** run the program and watch the state grow from node to node.
+`human_review` returns nothing, yet `finish` still sees `draft`: the state is
+kept between nodes, and a node changes only the keys it returns.
 
-**Try it:** run the program and watch the state grow from node to node. Then ask
-yourself: `human_review` returns nothing, so why does `finish` still see
-`draft`?
+## Stage 2: interrupt
+
+`human_review` now calls `interrupt(question)`, which stops the graph inside
+that node.
+
+**Try it:** run the program and check three things:
+
+- `human said:` is never printed.
+- `finish` never runs, so there is no `result`.
+- The returned value has an `__interrupt__` entry holding your question.
+
+`invoke()` returned and the program ended. Nothing is waiting, and nothing was
+saved, so this paused run cannot be continued yet.
